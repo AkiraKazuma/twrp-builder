@@ -10,7 +10,7 @@ on:
 
 env:
   DT_REPO: https://github.com/jvaswb/twrp-device_infinix_Infinix-X6882
-  DT_BRANCH: fox_12.1
+  DT_BRANCH: common
   DT_PATH: device/infinix/Infinix-X6882
   FOX_BRANCH: "12.1"
   FOX_DIR: ~/fox_12.1
