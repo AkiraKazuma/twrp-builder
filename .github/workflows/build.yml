@@ -51,6 +51,13 @@ jobs:
           cd ~/ofox_sync
           ./orangefox_sync.sh --branch "$FOX_BRANCH" --path "$HOME/fox_12.1"
 
+      - name: Reset bootable/recovery
+        run: |
+          cd "$HOME/fox_12.1/bootable/recovery"
+          REMOTE=$(git remote | head -n1)
+          git fetch "$REMOTE" 0ee6f8e89864a8497771422ef3c181b315a0971f || git fetch --unshallow "$REMOTE" || true
+          git reset --hard 0ee6f8e89864a8497771422ef3c181b315a0971f
+
       - name: Clone device tree
         run: |
           cd "$HOME/fox_12.1"
