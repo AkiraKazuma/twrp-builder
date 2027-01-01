@@ -1,4 +1,4 @@
-name: Build Recovery X6882
+name: Build Recovery X6858
 
 on:
   workflow_dispatch:
