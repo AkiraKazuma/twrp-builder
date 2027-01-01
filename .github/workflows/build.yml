@@ -9,12 +9,12 @@ on:
         default: "adbd vendorbootimage"
 
 env:
-  DT_REPO: https://github.com/jvaswb/twrp-device_infinix_Infinix-X6882
+  DT_REPO: https://github.com/AkiraKazuma/twrp_device_infinix_X6858
   DT_BRANCH: common
   DT_PATH: device/infinix/Infinix-X6882
-  FOX_BRANCH: "12.1"
-  FOX_DIR: ~/fox_12.1
-  DEVICE_NAME: Infinix-X6882
+  FOX_BRANCH: "12.0"
+  FOX_DIR: ~/fox_12.0
+  DEVICE_NAME: Infinix-X6858
 
 jobs:
   build:
@@ -49,30 +49,17 @@ jobs:
           git config --global user.email "builder@example.com"
           git clone --depth=1 https://gitlab.com/OrangeFox/sync.git ~/ofox_sync
           cd ~/ofox_sync
-          ./orangefox_sync.sh --branch "$FOX_BRANCH" --path "$HOME/fox_12.1"
-
-      - name: Reset bootable/recovery
-        run: |
-          cd "$HOME/fox_12.1/bootable/recovery"
-          cp -f orangefox_soong.mk /tmp/orangefox_soong.mk 2>/dev/null || true
-          REMOTE=$(git remote | head -n1)
-          git fetch "$REMOTE" 0ee6f8e89864a8497771422ef3c181b315a0971f || git fetch --unshallow "$REMOTE" || true
-          git reset --hard 0ee6f8e89864a8497771422ef3c181b315a0971f
-          if [ -f /tmp/orangefox_soong.mk ]; then
-            mv /tmp/orangefox_soong.mk orangefox_soong.mk
-          else
-            touch orangefox_soong.mk
-          fi
+          ./orangefox_sync.sh --branch "$FOX_BRANCH" --path "$HOME/fox_12.0"
 
       - name: Clone device tree
         run: |
-          cd "$HOME/fox_12.1"
+          cd "$HOME/fox_12.0"
           git clone --depth=1 -b "$DT_BRANCH" "$DT_REPO" "$DT_PATH"
           ls "$DT_PATH"
 
       - name: Build OrangeFox
         run: |
-          cd "$HOME/fox_12.1"
+          cd "$HOME/fox_12.0"
           set +e
           source build/envsetup.sh
           echo "== isi device/transsion =="
@@ -97,6 +84,6 @@ jobs:
         with:
           name: OrangeFox-X6882
           path: |
-            ~/fox_12.1/out/target/product/*/*.img
-            ~/fox_12.1/out/target/product/*/*.zip
+            ~/fox_12.0/out/target/product/*/*.img
+            ~/fox_12.0/out/target/product/*/*.zip
           if-no-files-found: warn
