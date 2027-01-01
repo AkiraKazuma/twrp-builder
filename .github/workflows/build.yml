@@ -12,8 +12,8 @@ env:
   DT_REPO: https://github.com/AkiraKazuma/twrp_device_infinix_X6858
   DT_BRANCH: main
   DT_PATH: device/infinix/X6858
-  FOX_BRANCH: "12.0"
-  FOX_DIR: ~/fox_12.0
+  FOX_BRANCH: "12.1"
+  FOX_DIR: ${{ github.workspace }}/fox_12.1
   DEVICE_NAME: X6858
 
 jobs:
@@ -49,11 +49,20 @@ jobs:
           git config --global user.email "builder@example.com"
           git clone --depth=1 https://gitlab.com/OrangeFox/sync.git ~/ofox_sync
           cd ~/ofox_sync
-          ./orangefox_sync.sh --branch "$FOX_BRANCH" --path "$HOME/fox_12.0"
+          ./orangefox_sync.sh --branch "$FOX_BRANCH" --path "$FOX_DIR"
+          # The upstream script can return success after rejecting an argument.
+          test -f "$FOX_DIR/build/envsetup.sh" || {
+            echo "::error::OrangeFox sync did not produce build/envsetup.sh in $FOX_DIR"
+            exit 1
+          }
+          test -d "$FOX_DIR/bootable/recovery" || {
+            echo "::error::OrangeFox recovery source is missing in $FOX_DIR"
+            exit 1
+          }
 
       - name: Clone device tree
         run: |
-          cd "$HOME/fox_12.0"
+          cd "$FOX_DIR"
           git clone --depth=1 -b "$DT_BRANCH" "$DT_REPO" "$DT_PATH"
           ls "$DT_PATH"
 
@@ -61,7 +70,7 @@ jobs:
         env:
           BUILD_TARGETS: ${{ inputs.target }}
         run: |
-          cd "$HOME/fox_12.0"
+          cd "$FOX_DIR"
           source build/envsetup.sh
 
           export ALLOW_MISSING_DEPENDENCIES=true
@@ -79,6 +88,6 @@ jobs:
         with:
           name: OrangeFox-X6858
           path: |
-            ~/fox_12.0/out/target/product/*/*.img
-            ~/fox_12.0/out/target/product/*/*.zip
+            ${{ env.FOX_DIR }}/out/target/product/*/*.img
+            ${{ env.FOX_DIR }}/out/target/product/*/*.zip
           if-no-files-found: warn
