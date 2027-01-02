@@ -71,7 +71,18 @@ jobs:
           BUILD_TARGETS: ${{ inputs.target }}
         run: |
           cd "$FOX_DIR"
+          # Interactive envsetup ends with an optional [ -s ] && ... probe.
+          # In a minimal tree that returns 1 even after successful setup.
+          set +e
           source build/envsetup.sh
+          envsetup_status=$?
+          set -e
+          if (( envsetup_status > 1 )); then
+            exit "$envsetup_status"
+          fi
+          declare -F lunch mka orangefox_envsetup >/dev/null
+          test "$FOX_MANIFEST_ROOT" = "$FOX_DIR"
+          test "${NOT_ORANGEFOX:-0}" != 1
 
           export ALLOW_MISSING_DEPENDENCIES=true
           export FOX_BUILD_DEVICE="$DEVICE_NAME"
